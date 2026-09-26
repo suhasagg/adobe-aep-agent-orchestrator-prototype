@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: aep-agent-orchestrator}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: aep-agent-orchestrator}}
+  template:
+    metadata: {labels: {app: aep-agent-orchestrator}}
+    spec:
+      containers:
+      - name: app
+        image: your-registry/aep-agent-orchestrator:0.1.0
+        ports: [{containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /health, port: 8080}, initialDelaySeconds: 3, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: /health, port: 8080}, initialDelaySeconds: 10, periodSeconds: 10}
+        resources: {requests: {cpu: 250m, memory: 256Mi}, limits: {cpu: "1", memory: 1Gi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: aep-agent-orchestrator}
+spec:
+  selector: {app: aep-agent-orchestrator}
+  ports: [{port: 80, targetPort: 8080}]
