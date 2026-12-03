@@ -1314,3 +1314,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Gate on control-plane correctness separately from generation accuracy; no production latency or throughput claim.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Enterprise Meta business and advertising capability orchestration.** Reuse api.py, graph.py, planner.py, security/policy.py, llm.py, capability registry and memory. Register separate Meta adapters beside integrations/aep.py; do not route Meta actions through AEP.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Meta capability registry graph
+
+![adobe-aep-agent-orchestrator-prototype: Meta capability registry graph](docs/graphics/meta-facebook/01-meta-capability-registry-graph.svg)
+
+**Concept and step-by-step workflow:** Classify scoped enterprise goal into typed capability tasks; resolve registered adapters and permitted inputs before invoking any external reads.
+
+**Diagram reading guide:** Business orchestrator → Audience insights; Business orchestrator → Journey design; Business orchestrator → Campaign insights; Business orchestrator → Experiment evidence; Business orchestrator → Support and knowledge. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse structured Plan and capability registry; add Meta-specific capability names and input/output schemas, separate from AEP.
+
+**Expected outputs, failure handling and validation:** Unknown capability and denied account fail closed; no live mutations.
+
+### 02. Parallel business inquiry
+
+![adobe-aep-agent-orchestrator-prototype: Parallel business inquiry](docs/graphics/meta-facebook/02-parallel-business-inquiry.svg)
+
+**Concept and step-by-step workflow:** Retrieve permitted reports independently, synchronize required outputs and reconcile reporting windows; evaluate evidence before synthesizing hypotheses.
+
+**Diagram reading guide:** Business performance question → Campaign report; Business performance question → Conversation aggregates; Business performance question → Experiment evidence; Campaign report → Joined synthesis; Conversation aggregates → Joined synthesis; Experiment evidence → Joined synthesis. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend planner/executor with explicit fan-in if current tasks execute sequentially; preserve per-task result and provenance.
+
+**Expected outputs, failure handling and validation:** Missing branch blocks complete result; no deterministic attribution from aggregate associations.
+
+### 03. Typed Meta task contract
+
+![adobe-aep-agent-orchestrator-prototype: Typed Meta task contract](docs/graphics/meta-facebook/03-typed-meta-task-contract.svg)
+
+**Concept and step-by-step workflow:** Specify each task's source account, exact contract, predecessors and effects. Validate before execution; model-generated URLs are not capabilities.
+
+**Diagram reading guide:** Independent dimensions: Capability ID; Business account scope; Input schema; Dependency IDs; Effect classification; Evidence references. No measured values are implied.
+
+**How to adapt the current repository:** Reuse planner.py structured plans and deterministic validation; add source-versioned Meta resource schemas.
+
+**Expected outputs, failure handling and validation:** Reject unknown fields, cyclic DAGs and unapproved writes.
+
+### 04. Provider isolation topology
+
+![adobe-aep-agent-orchestrator-prototype: Provider isolation topology](docs/graphics/meta-facebook/04-provider-isolation-topology.svg)
+
+**Concept and step-by-step workflow:** Separate providers and credentials; route selected registered capability through deterministic policy and capture result provenance.
+
+**Diagram reading guide:** Adapter registry → AEP adapter; Adapter registry → Marketing API reader; Adapter registry → Business message draft; AEP adapter → Policy gateway; Marketing API reader → Policy gateway; Business message draft → Policy gateway; Policy gateway → Audit. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse integrations/aep.py separation and security/policy.py; implement Meta readers and draft-only tools separately.
+
+**Expected outputs, failure handling and validation:** AEP tokens cannot be used for Meta; unauthorized tool call denied.
+
+### 05. Durable task lifecycle
+
+![adobe-aep-agent-orchestrator-prototype: Durable task lifecycle](docs/graphics/meta-facebook/05-durable-task-lifecycle.svg)
+
+**Concept and step-by-step workflow:** Persist typed state and task results; apply bounded retries, stop blocked dependents and resume only authorized tasks.
+
+**Diagram reading guide:** Recall context → Plan validated → Tasks executed → Review pending → Synthesis complete. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse graph.py orchestration and run/thread identity; add checkpoint/reconciliation for future Meta provider callbacks where required.
+
+**Expected outputs, failure handling and validation:** Failure status remains explicit; no claim of distributed production execution.
+
+### 06. Business evidence and memory
+
+![adobe-aep-agent-orchestrator-prototype: Business evidence and memory](docs/graphics/meta-facebook/06-business-evidence-and-memory.svg)
+
+**Concept and step-by-step workflow:** Attach each result to source revision, permitted memory and policy; join only compatible definitions and redact unnecessary personal data.
+
+**Diagram reading guide:** Task result → Ads report revision; Task result → Conversation aggregate; Task result → Scoped memory; Policy decision → Task result; Task result → Audit record. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend audit/memory contracts with account/channel provenance and explicit retention; avoid raw business transcripts in shared context.
+
+**Expected outputs, failure handling and validation:** Reject cross-tenant memory and fabricated citations; model cannot create facts.
+
+### 07. Mixed-risk capability gate
+
+![adobe-aep-agent-orchestrator-prototype: Mixed-risk capability gate](docs/graphics/meta-facebook/07-mixed-risk-capability-gate.svg)
+
+**Concept and step-by-step workflow:** Separate read-only analytics from draft communication. A future send action needs exact payload, recipient, permission, policy check and approval.
+
+**Diagram reading guide:** Typed plan → Read-only reports; Typed plan → Message draft proposal; Message draft proposal → Independent reviewer. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse deterministic security and HITL; implement only read/draft Meta contracts in this proposed adaptation.
+
+**Expected outputs, failure handling and validation:** No automated outreach or unapproved campaign write; test scope escalation.
+
+### 08. Control-plane regression
+
+![adobe-aep-agent-orchestrator-prototype: Control-plane regression](docs/graphics/meta-facebook/08-control-plane-regression.svg)
+
+**Concept and step-by-step workflow:** Use scripted model and mock Meta adapters to test DAG execution and evidence, independently of language quality.
+
+**Diagram reading guide:** Independent dimensions: Routing accuracy; Contract conformance; Fan-in completeness; Tenant isolation; Approval integrity; Recovery. No measured values are implied.
+
+**How to adapt the current repository:** Extend existing orchestrator tests with report and message draft fixtures and failure injection.
+
+**Expected outputs, failure handling and validation:** No measured Meta latency or throughput claim; old AEP tests preserved.
+
+Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
