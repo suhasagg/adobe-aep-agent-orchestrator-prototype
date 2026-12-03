@@ -1164,38 +1164,86 @@ SYNTHESIS
     +--> AUDIT / EVALUATION
 ```
 
-## Google Ads engineering — detailed visual reference gallery
+## Google Ads engineering — repository-specific visual design gallery
 
-Eight conceptual diagrams describe proposed Google Ads extensions. Existing project capabilities remain as documented; proposed graphs, connectors and cloud services are not claims of implementation, benchmark results or affiliation.
+Enterprise advertising capability control plane. Existing AEP-style orchestrator manages typed plans, six specialist capability groups, four memory layers and deterministic permission checks; Google interfaces are proposed. These ten diagrams describe independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
-### End-to-end reference architecture
+### 01. Multi-capability control plane
 
-![End-to-end reference architecture](docs/graphics/google-ads/01-system-architecture.svg)
+![adobe-aep-agent-orchestrator-prototype: Multi-capability control plane](docs/graphics/google-ads/01-system-architecture.svg)
 
-### Typed advertising knowledge graph
+**Concept and architecture.** Route bounded capabilities with narrow contracts and account-scoped identity.
 
-![Typed advertising knowledge graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Tenant orchestrator; Audience specialist; Journey specialist; Insights specialist; Experiment specialist; Support and knowledge.
 
-### Bounded multi-agent reasoning
+### 02. Parallel campaign inquiry
 
-![Bounded multi-agent reasoning](docs/graphics/google-ads/03-agent-workflow.svg)
+![adobe-aep-agent-orchestrator-prototype: Parallel campaign inquiry](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-### Data ingestion and freshness
+**Concept and architecture.** Proposed fan-in topology requires typed outputs and explicit synchronization.
 
-![Data ingestion and freshness](docs/graphics/google-ads/04-data-pipeline.svg)
+**How to read it.** Branches show distinct inputs or analyses that converge for a checked result. Components: Campaign performance query; Audience evidence; Journey dependencies; Experiment evidence; Joined synthesis.
 
-### Security and human approval
+### 03. Typed task contract
 
-![Security and human approval](docs/graphics/google-ads/05-governance.svg)
+![adobe-aep-agent-orchestrator-prototype: Typed task contract](docs/graphics/google-ads/03-agent-workflow.svg)
 
-### Retrieval, reasoning and SLO plan
+**Concept and architecture.** Task contracts keep capability inputs and external effects explicit.
 
-![Retrieval, reasoning and SLO plan](docs/graphics/google-ads/06-evaluation.svg)
+**How to read it.** Compare separate criteria; cells are not measurements. Components: Task ID; Account scope; Capability type; Input schema; Evidence IDs; Approval requirement.
 
-### Advertising decision walkthrough
+### 04. Orchestration state transitions
 
-![Advertising decision walkthrough](docs/graphics/google-ads/07-use-case.svg)
+![adobe-aep-agent-orchestrator-prototype: Orchestration state transitions](docs/graphics/google-ads/04-data-pipeline.svg)
 
-### Google Cloud deployment blueprint
+**Concept and architecture.** Persist legal transitions and retry bounds; model output is not control-plane authority.
 
-![Google Cloud deployment blueprint](docs/graphics/google-ads/08-cloud-deployment.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Recall; Plan; Execute; Approval if needed; Synthesize.
+
+### 05. Cross-agent evidence fabric
+
+![adobe-aep-agent-orchestrator-prototype: Cross-agent evidence fabric](docs/graphics/google-ads/05-governance.svg)
+
+**Concept and architecture.** Correlate results with provenance, identity and deterministic policy.
+
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Task result; Source snapshot; Memory record; Agent identity; Policy decision; Audit event.
+
+### 06. Google capability mapping
+
+![adobe-aep-agent-orchestrator-prototype: Google capability mapping](docs/graphics/google-ads/06-evaluation.svg)
+
+**Concept and architecture.** Map only supported read operations; no native Google execution is claimed.
+
+**How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads reports; GA4 aggregates; Approved experiment inputs; Typed adapters; Capability registry; Scoped orchestration.
+
+### 07. Mixed-risk task control
+
+![adobe-aep-agent-orchestrator-prototype: Mixed-risk task control](docs/graphics/google-ads/07-use-case.svg)
+
+**Concept and architecture.** Different permissions apply to reads and writes; future Ads mutation requires separate implementation.
+
+**How to read it.** Branches show distinct inputs or analyses that converge for a checked result. Components: Typed plan; Read-only task; Proposed mutation; Policy and reviewer.
+
+### 08. Agent failure isolation
+
+![adobe-aep-agent-orchestrator-prototype: Agent failure isolation](docs/graphics/google-ads/08-cloud-deployment.svg)
+
+**Concept and architecture.** Preserve scoped evidence while identifying missing results; never silently fabricate completion.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Specialist failure; Classify error; Bounded retry; Validate partial results; Escalate or abstain.
+
+### 09. Campaign inquiry example
+
+![adobe-aep-agent-orchestrator-prototype: Campaign inquiry example](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** Combine capability evidence without assuming causality or private Google data access.
+
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Performance question; Audience overlap; Journey metadata; Experiment evidence; Governance; Cited response.
+
+### 10. Control-plane validation
+
+![adobe-aep-agent-orchestrator-prototype: Control-plane validation](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Test orchestration separately from model quality on synthetic tasks.
+
+**How to read it.** Compare separate criteria; cells are not measurements. Components: Routing correctness; Schema conformance; Join completeness; Tenant isolation; Approval enforcement; Audit recovery.
