@@ -1168,6 +1168,12 @@ SYNTHESIS
 
 Enterprise advertising capability control plane. Existing AEP-style orchestrator manages typed plans, six specialist capability groups, four memory layers and deterministic permission checks; Google interfaces are proposed. These ten diagrams describe independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
+### Adaptation strategy for the current repository
+
+Reuse api.py, graph.py, planner.py, security/policy.py, llm.py and the existing capability registry, memory and integrations/aep.py separation. Add a separate Google Ads/GA4 adapter registry, domain contracts and read-only policy entries. The proposed parallel topology requires explicit implementation if the existing plan executor runs sequentially.
+
+Google integration references: [Google Ads reporting](https://developers.google.com/google-ads/api/docs/reporting/uireports) · [GA4 Data API](https://developers.google.com/analytics/devguides/reporting/data/v1). These are proposed adapter contracts; live data access and field compatibility must be validated separately.
+
 ### 01. Multi-capability control plane
 
 ![adobe-aep-agent-orchestrator-prototype: Multi-capability control plane](docs/graphics/google-ads/01-system-architecture.svg)
@@ -1175,6 +1181,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 **Concept and architecture.** Route bounded capabilities with narrow contracts and account-scoped identity.
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Tenant orchestrator; Audience specialist; Journey specialist; Insights specialist; Experiment specialist; Support and knowledge.
+
+**Step-by-step workflow:** Resolve tenant and requested domain, choose bounded audience, journey, insights, experiment or support/knowledge capability, validate typed input and execute with evidence.
+
+**How to adapt the current repository:** Reuse planner.py structured Plan DAG, capability registry and graph.py; create Google-facing capability adapters instead of reusing AEP endpoints.
+
+**Outputs, failure handling and validation:** Test routing and unsupported action; scope each task to account and required permission.
 
 ### 02. Parallel campaign inquiry
 
@@ -1184,6 +1196,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 
 **How to read it.** Branches show distinct inputs or analyses that converge for a checked result. Components: Campaign performance query; Audience evidence; Journey dependencies; Experiment evidence; Joined synthesis.
 
+**Step-by-step workflow:** Split campaign performance question into independent audience, journey and experiment evidence tasks; execute with separate outputs and join only when required tasks complete.
+
+**How to adapt the current repository:** Extend existing plan executor with explicit dependency scheduler/fan-in if not already implemented. Preserve distinct typed task results and trace IDs.
+
+**Outputs, failure handling and validation:** Test delayed, failed and out-of-order branches; report missing evidence rather than synthesize false completeness.
+
 ### 03. Typed task contract
 
 ![adobe-aep-agent-orchestrator-prototype: Typed task contract](docs/graphics/google-ads/03-agent-workflow.svg)
@@ -1191,6 +1209,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 **Concept and architecture.** Task contracts keep capability inputs and external effects explicit.
 
 **How to read it.** Compare separate criteria; cells are not measurements. Components: Task ID; Account scope; Capability type; Input schema; Evidence IDs; Approval requirement.
+
+**Step-by-step workflow:** Represent task ID, tenant/account scope, capability type, validated input, dependencies, source evidence IDs and approval requirement. Reject undeclared fields or effects.
+
+**How to adapt the current repository:** Reuse planner.py structured Plan and existing models; add Google resource names and source contract version to task payload.
+
+**Outputs, failure handling and validation:** Test unknown capability, duplicate ID, cyclic dependencies and unapproved write intent.
 
 ### 04. Orchestration state transitions
 
@@ -1200,6 +1224,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Recall; Plan; Execute; Approval if needed; Synthesize.
 
+**Step-by-step workflow:** Persist recall, plan, execute, optional approval and synthesize states; attach run/thread ID and task results, enforce bounded retries and legal transitions.
+
+**How to adapt the current repository:** Reuse graph.py control plane and api.py identity/run context. Add checkpointing or durable execution only where required and separately verified.
+
+**Outputs, failure handling and validation:** Test restart, repeated execution and invalid transition; no claim of deployed distributed orchestration.
+
 ### 05. Cross-agent evidence fabric
 
 ![adobe-aep-agent-orchestrator-prototype: Cross-agent evidence fabric](docs/graphics/google-ads/05-governance.svg)
@@ -1207,6 +1237,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 **Concept and architecture.** Correlate results with provenance, identity and deterministic policy.
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Task result; Source snapshot; Memory record; Agent identity; Policy decision; Audit event.
+
+**Step-by-step workflow:** Link each result to source snapshot, memory context, agent identity, policy decision and audit event. Use result-local IDs to reconstruct synthesis evidence.
+
+**How to adapt the current repository:** Extend current audit/memory contracts with Google account/resource/report provenance; graph visualization is a proposed evidence model.
+
+**Outputs, failure handling and validation:** Test cross-tenant references, stale snapshots and fabricated citations; optional LLM cannot create authoritative facts.
 
 ### 06. Google capability mapping
 
@@ -1216,6 +1252,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 
 **How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads reports; GA4 aggregates; Approved experiment inputs; Typed adapters; Capability registry; Scoped orchestration.
 
+**Step-by-step workflow:** Read supported Google Ads reports, GA4 aggregates and approved experiment inputs; normalize them into domain capability contracts and register read-only methods.
+
+**How to adapt the current repository:** Implement separate integration modules alongside integrations/aep.py; validate GAQL fields, account mappings and source granularity.
+
+**Outputs, failure handling and validation:** Test permission, quota and unsupported fields; a failure must remain explicit in capability result.
+
 ### 07. Mixed-risk task control
 
 ![adobe-aep-agent-orchestrator-prototype: Mixed-risk task control](docs/graphics/google-ads/07-use-case.svg)
@@ -1223,6 +1265,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 **Concept and architecture.** Different permissions apply to reads and writes; future Ads mutation requires separate implementation.
 
 **How to read it.** Branches show distinct inputs or analyses that converge for a checked result. Components: Typed plan; Read-only task; Proposed mutation; Policy and reviewer.
+
+**Step-by-step workflow:** Classify every typed task as read or mutation intent, evaluate deterministic policy before execution and route proposed writes to human review.
+
+**How to adapt the current repository:** Reuse security/policy.py authorization. Google capabilities initially expose only reads; future write adapters must bind reviewer to payload.
+
+**Outputs, failure handling and validation:** Test mixed-risk plan, permission escalation and replay; no live Google change path is introduced.
 
 ### 08. Agent failure isolation
 
@@ -1232,6 +1280,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Specialist failure; Classify error; Bounded retry; Validate partial results; Escalate or abstain.
 
+**Step-by-step workflow:** On specialist error classify transient/permanent, retry only within bound, retain valid scoped results and flag dependencies blocked by failure.
+
+**How to adapt the current repository:** Extend plan executor and audit contract with structured error/status; ensure synthesis distinguishes partial from complete results.
+
+**Outputs, failure handling and validation:** Test failed dependency, quota exhaustion and retry duplication; abstain on missing required evidence.
+
 ### 09. Campaign inquiry example
 
 ![adobe-aep-agent-orchestrator-prototype: Campaign inquiry example](docs/graphics/google-ads/09-domain-controls.svg)
@@ -1240,6 +1294,12 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or associations. Components: Performance question; Audience overlap; Journey metadata; Experiment evidence; Governance; Cited response.
 
+**Step-by-step workflow:** For synthetic campaign performance inquiry, retrieve aggregate audience metrics, journey metadata and experiment evidence, reconcile dates and definitions, then synthesize cited hypotheses.
+
+**How to adapt the current repository:** Reuse Insights, Audience, Journey and Experiment capability groups via proposed adapters; avoid cross-source causal inference without controlled evidence.
+
+**Outputs, failure handling and validation:** Return known facts, competing hypotheses and missing signals; no actual campaign optimization or action.
+
 ### 10. Control-plane validation
 
 ![adobe-aep-agent-orchestrator-prototype: Control-plane validation](docs/graphics/google-ads/10-domain-validation.svg)
@@ -1247,3 +1307,10 @@ Enterprise advertising capability control plane. Existing AEP-style orchestrator
 **Concept and architecture.** Test orchestration separately from model quality on synthetic tasks.
 
 **How to read it.** Compare separate criteria; cells are not measurements. Components: Routing correctness; Schema conformance; Join completeness; Tenant isolation; Approval enforcement; Audit recovery.
+
+**Step-by-step workflow:** Test routing, schema conformance, dependency join, tenant isolation, approval and recovery. Use scripted LLM and deterministic adapter fixtures.
+
+**How to adapt the current repository:** Extend current test suite with Google-specific typed plans, no credentials, and trace-level assertions.
+
+**Outputs, failure handling and validation:** Gate on control-plane correctness separately from generation accuracy; no production latency or throughput claim.
+
